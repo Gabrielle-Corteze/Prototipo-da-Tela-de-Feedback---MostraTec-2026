@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de EDA - MostraTec</title>
+    <style>
+        /* Configurações gerais da página */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+ 
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f6; /* Fundo cinza claro */
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+ 
+        /* Container principal centralizado */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+ 
+        .quiz-card {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+ 
+        h2 {
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question-number {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+ 
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+ 
+        /* Estilização das opções */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+ 
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+ 
+        .option-label:hover {
+            background-color: #f8f9fa;
+            border-color: #cbd5e1;
+        }
+ 
+        .option-label input[type="radio"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+ 
+        .option-label input[type="radio"]:checked + span {
+            font-weight: bold;
+        }
+ 
+        /* Botões e Navegação */
+        .nav-container {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .btn {
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-submit {
+            background-color: #0284c7;
+            color: white;
+            flex: 2;
+        }
+ 
+        .btn-submit:hover:not(:disabled) {
+            background-color: #0369a1;
+        }
+
+        .btn-back {
+            background-color: #e2e8f0;
+            color: #334155;
+            flex: 1;
+        }
+
+        .btn-back:hover:not(:disabled) {
+            background-color: #cbd5e1;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+ 
+        /* Botão de Feedback Destacado */
+        .btn-feedback {
+            display: none;
+            background-color: #f59e0b; 
+            color: #1e293b;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.3);
+            transition: all 0.2s;
+        }
+ 
+        .btn-feedback:hover {
+            background-color: #d97706;
+            color: white;
+        }
+ 
+        /* Mensagem de Feedback Rápido */
+        #feedback {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+ 
+        .correct {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+ 
+        .incorrect {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+ 
+        /* TELA MODAL */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0, 0, 0, 0.5); 
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+ 
+        .modal-content {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            animation: fadeIn 0.3s;
+        }
+ 
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+ 
+        .modal-header {
+            font-size: 1.3rem;
+            color: #b91c1c;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+ 
+        .modal-body {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #4b5563;
+            margin-bottom: 15px;
+        }
+
+        .study-guide {
+            background-color: #fef3c7;
+            border-left: 4px solid #d97706;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            color: #92400e;
+        }
+ 
+        .btn-close-modal {
+            background-color: #4b5563;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            float: right;
+        }
+ 
+        .btn-close-modal:hover {
+            background-color: #374151;
+        }
+ 
+        /* Rodapé */
+        footer {
+            background-color: #e5e7eb;
+            color: #4b5563;
+            text-align: center;
+            padding: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-top: 1px solid #d1d5db;
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+ 
+    <main>
+        <div class="quiz-card" id="quiz-card-content">
+            <h2>Análise Exploratória de Dados (EDA)</h2>
+            <div class="question-number" id="question-number">Questão 1 de 2</div>
+            <p class="question-text" id="question-text">Carregando pergunta...</p>
+             
+            <form id="quiz-form" onsubmit="verificarResposta(event)">
+                <div class="options-container" id="options-container">
+                    </div>
+ 
+                <div class="nav-container">
+                    <button type="button" class="btn btn-back" id="btn-back" onclick="voltarQuestao()" disabled>Voltar</button>
+                    <button type="submit" class="btn btn-submit" id="btn-submit">Enviar Resposta</button>
+                </div>
+            </form>
+ 
+            <div id="feedback"></div>
+            <button type="button" id="btn-feedback" class="btn-feedback" onclick="abrirModal()">Visualizar Feedback</button>
+        </div>
+    </main>
+ 
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Por que esta alternativa está errada?</div>
+            <div class="modal-body" id="modal-text"></div>
+            <div class="study-guide" id="study-text"></div>
+            <button type="button" class="btn-close-modal" onclick="fecharModal()">Fechar</button>
+            <div style="clear: both;"></div>
+        </div>
+    </div>
+ 
+    <footer>
+        MostraTec 2026 - Módulo de Feedback Adaptativo para Ambientes Virtuais de Aprendizagem Usando IA Generativa
+    </footer>
+ 
+    <script>
+        // Banco de dados do Quiz contendo as perguntas, lógicas de erro e roteiros de aprimoramento
+        const quizData = [
+            {
+                question: "Qual das alternativas a seguir descreve corretamente um outlier?",
+                options: {
+                    'A': 'Um valor que representa o quartil mais baixo do conjunto de dados.',
+                    'B': 'Um valor que aparece em intervalos regulares dentro do conjunto de dados.',
+                    'C': 'Um valor que está na média do conjunto de dados.',
+                    'D': 'Um valor que é igual à moda do conjunto de dados.',
+                    'E': 'Um valor que se desvia significativamente do padrão esperado do conjunto de dados.'
+                },
+                correctAnswer: 'E',
+                explicacoesErros: {
+                    'A': 'O quartil mais baixo (Primeiro Quartil ou Q1) define simplesmente o ponto onde estão os 25% menores dados do conjunto ordenado. Ele é uma métrica de posição normal e esperada na distribuição, não representando uma anomalia.',
+                    'B': 'Valores que aparecem em períodos ou intervalos regulares descrevem fenômenos de sazonalidade ou comportamento cíclico. Outliers são pontuais, imprevisíveis e fogem do comportamento repetitivo.',
+                    'C': 'A média é a medida de tendência central clássica, representando o valor de equilíbrio aritmético de todo o conjunto. Um outlier fica nas extremidades distantes e isoladas.',
+                    'D': 'A moda representa o valor ou os valores mais frequentes e comuns dentro do seu conjunto de dados. Por definição, um outlier é um evento raro e atípico.'
+                },
+                roteiroEstudo: {
+                    'A': 'Recomendamos estudar Medidas de Posição (Quartis e Percentis) e como interpretar diagramas de Boxplot para identificar dispersão.',
+                    'B': 'É importante revisar conceitos de Análise de Séries Temporais, focando na diferença entre sazonalidade, tendência e ruídos/anomalias.',
+                    'C': 'Estude as Medidas de Tendência Central (Média, Mediana e Moda) e entenda como os outliers afetam drasticamente o cálculo da média aritmética.',
+                    'D': 'Aprimore seus conhecimentos em Distribuição de Frequências para diferenciar o que é um comportamento modal (comum) de um valor atípico (raro).'
+                }
+            },
+            {
+                question: "Ao analisar o Z-score de uma observação em uma distribuição normal, o que significa um valor de Z = +3.5?",
+                options: {
+                    'A': 'O dado está exatamente no valor médio da amostra.',
+                    'B': 'O dado está 3.5 desvios padrão acima da média, indicando uma provável anomalia/outlier.',
+                    'C': 'A moda do conjunto de dados repetiu-se 3.5 vezes.',
+                    'D': 'A mediana é 3.5 vezes maior do que a média encontrada.',
+                    'E': 'Há um erro de cálculo, pois o Z-score nunca pode ultrapassar o limite de 3.0.'
+                },
+                correctAnswer: 'B',
+                explicacoesErros: {
+                    'A': 'Quando um dado está exatamente no valor médio, o seu Z-score é igual a 0, pois a distância dele até a média é nula.',
+                    'C': 'O Z-score mede distâncias em termos de desvios padrão, ele não tem relação matemática direta com a contagem de frequência absoluta da moda.',
+                    'D': 'O Z-score avalia uma observação individual frente à média e ao desvio padrão. Ele não serve para medir a proporção de escala entre mediana e média.',
+                    'E': 'O Z-score pode assumir teoricamente qualquer valor real positivo ou negativo. A regra empírica diz apenas que dados além de 3 desvios padrão são muito raros (0.27% de chance).'
+                },
+                roteiroEstudo: {
+                    'A': 'Estude a fórmula matemática do Z-score e entenda o conceito de padronização de dados estatísticos.',
+                    'C': 'Estude sobre Distribuições Assimétricas e entenda a independência entre as medidas de dispersão e o cálculo de modas.',
+                    'D': 'Revise os fundamentos de Estatística Descritiva, focando em como comparar distribuições e interpretar medidas de assimetria (Skewness).',
+                    'E': 'É altamente recomendável que você estude a Regra Empírica (68-95-99.7) e as propriedades geométricas da curva de Distribuição Normal (Gaussiana).'
+                }
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let respostasDoUsuario = {}; // Armazena o que o usuário marcou em cada questão
+
+        function carregarQuestao() {
+            const dadosQuestao = quizData[currentQuestionIndex];
+            
+            // Atualiza cabeçalhos do card
+            document.getElementById('question-number').innerText = `Questão ${currentQuestionIndex + 1} de ${quizData.length}`;
+            document.getElementById('question-text').innerText = dadosQuestao.question;
+            
+            // Renderiza opções dinamicamente
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            for (const [letra, texto] of Object.entries(dadosQuestao.options)) {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'quiz-option';
+                input.value = letra;
+                
+                // Mantém selecionado se o usuário já escolheu anteriormente
+                if (respostasDoUsuario[currentQuestionIndex] === letra) {
+                    input.checked = true;
+                }
+                
+                const span = document.createElement('span');
+                span.innerText = `${letra}) ${texto}`;
+                
+                label.appendChild(input);
+                label.appendChild(span);
+                container.appendChild(label);
+            }
+
+            // Reseta elementos de feedback visual da questão
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('btn-feedback').style.display = 'none';
+            
+            // Gerencia estado do botão voltar
+            document.getElementById('btn-back').disabled = currentQuestionIndex === 0;
+            
+            // Gerencia texto do botão de submissão/avanço
+            const btnSubmit = document.getElementById('btn-submit');
+            if (respostasDoUsuario[currentQuestionIndex] !== undefined) {
+                btnSubmit.innerText = currentQuestionIndex === quizData.length - 1 ? "Finalizar" : "Próxima Questão";
+            } else {
+                btnSubmit.innerText = "Enviar Resposta";
+            }
+        }
+
+        function verificarResposta(event) {
+            event.preventDefault(); 
+            const form = document.getElementById('quiz-form');
+            const feedback = document.getElementById('feedback');
+            const btnFeedback = document.getElementById('btn-feedback');
+            const btnSubmit = document.getElementById('btn-submit');
+            
+            const selecionadaInput = form.elements['quiz-option'];
+            if (!selecionadaInput) return;
+            
+            const selecionada = selecionadaInput.value;
+            const dadosQuestao = quizData[currentQuestionIndex];
+ 
+            if (!selecionada) {
+                feedback.className = 'incorrect';
+                feedback.innerText = 'Por favor, selecione uma alternativa antes de enviar!';
+                feedback.style.display = 'block';
+                btnFeedback.style.display = 'none';
+                return;
+            }
+ 
+            // Se o usuário já respondeu e está apenas avançando de tela
+            if (respostasDoUsuario[currentQuestionIndex] !== undefined && btnSubmit.innerText !== "Enviar Resposta") {
+                avancarQuestao();
+                return;
+            }
+
+            // Salva a resposta do usuário na memória para permitir navegação estável
+            respostasDoUsuario[currentQuestionIndex] = selecionada;
+
+            if (selecionada === dadosQuestao.correctAnswer) {
+                feedback.className = 'correct';
+                feedback.innerText = 'Parabéns! Você acertou esta questão.';
+                btnFeedback.style.display = 'none'; 
+            } else {
+                feedback.className = 'incorrect';
+                feedback.innerText = 'Resposta incorreta. Clique no botão amarelo abaixo para ver o motivo e o que estudar!';
+                
+                // Injeta textos mapeados no modal correspondente ao erro específico
+                document.getElementById('modal-text').innerHTML = dadosQuestao.explicacoesErros[selecionada];
+                document.getElementById('study-text').innerHTML = `<strong>O que aprimorar:</strong> ${dadosQuestao.roteiroEstudo[selecionada]}`;
+                btnFeedback.style.display = 'block';
+            }
+ 
+            feedback.style.display = 'block';
+            
+            // Modifica o comportamento do botão principal para navegação
+            if (currentQuestionIndex === quizData.length - 1) {
+                btnSubmit.innerText = "Finalizar";
+            } else {
+                btnSubmit.innerText = "Próxima Questão";
+            }
+        }
+ 
+        function avancarQuestao() {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                carregarQuestao();
+            } else {
+                exibirTelaFinal();
+            }
+        }
+
+        function voltarQuestao() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                carregarQuestao();
+            }
+        }
+
+        function exibirTelaFinal() {
+            let acertos = 0;
+            quizData.forEach((questao, index) => {
+                if (respostasDoUsuario[index] === questao.correctAnswer) acertos++;
+            });
+
+            const card = document.getElementById('quiz-card-content');
+            card.innerHTML = `
+                <h2>Quiz Concluído!</h2>
+                <p class="question-text" style="margin-top:20px; text-align:center;">
+                    Você acertou <strong>${acertos}</strong> de <strong>${quizData.length}</strong> questões.
+                </p>
+                <button type="button" class="btn btn-submit" style="width:100%; margin-top:20px;" onclick="window.location.reload()">Reiniciar Quiz</button>
+            `;
+        }
+
+        function abrirModal() {
+            document.getElementById('feedbackModal').style.display = 'flex';
+        }
+ 
+        function fecharModal() {
+            document.getElementById('feedbackModal').style.display = 'none';
+        }
+ 
+        window.onclick = function(event) {
+            const modal = document.getElementById('feedbackModal');
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        // Inicialização do Quiz
+        carregarQuestao();
+    </script>
+</body>
+</html>
